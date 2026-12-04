@@ -26,13 +26,22 @@ const permissions = [
   {
     name: 'INTERNET',
     reason:
-      'To talk to your PC over your local network, and, for Pro subscribers, to check the subscription with our verification service.',
+      'To talk to your PC over your local network, check Pro entitlements with our verification service, and send install/campaign attribution pings to Singular.',
   },
   { name: 'ACCESS_NETWORK_STATE', reason: 'To check that a network connection is available before connecting.' },
   { name: 'ACCESS_WIFI_STATE', reason: "To read your phone's local network address so it can connect to your PC." },
   { name: 'CHANGE_WIFI_MULTICAST_STATE', reason: 'To find your PC on your local network automatically.' },
   { name: 'HIGH_SAMPLING_RATE_SENSORS', reason: 'To read the motion sensors quickly enough for smooth aiming.' },
   { name: 'VIBRATE', reason: 'To give a small vibration when you press a button.' },
+  { name: 'WAKE_LOCK', reason: 'To keep controller communication responsive while active.' },
+  {
+    name: 'com.google.android.gms.permission.AD_ID',
+    reason: 'To read the resettable Google Advertising ID for measuring ad campaign installs (unless disabled in your Android settings).',
+  },
+  {
+    name: 'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+    reason: 'To read the Google Play Install Referrer so we know which campaign led to an install.',
+  },
 ];
 
 // Shared class strings
@@ -44,11 +53,11 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
 
 <BaseLayout
   title="VeloPad Privacy Policy — Blue Wave Horizon"
-  description="VeloPad does not collect your personal data. Here is what the app uses, where it goes and why, in plain language."
+  description="VeloPad does not collect your name, email, contacts or gameplay inputs, and never sells your data. Here is what the app uses, where it goes and why, in plain language."
 >
   <PageHero eyebrow="VeloPad" title="Privacy Policy">
     <p class="text-ink-mid">
-      Last updated: November 17, 2026 &nbsp;&middot;&nbsp; Developer: Blue Wave Horizon Ltd. &nbsp;&middot;&nbsp; App
+      Last updated: November 28, 2026 &nbsp;&middot;&nbsp; Developer: Blue Wave Horizon Ltd. &nbsp;&middot;&nbsp; App
       package: <code class="rounded bg-alt px-1.5 py-0.5 font-mono text-sm">com.bwh.velopad</code>
     </p>
   </PageHero>
@@ -78,13 +87,16 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
         <div class={body}>
           <p>VeloPad comes in two parts: an Android app that acts as the controller, and a PC client that runs on Windows, Linux or macOS and receives its input.</p>
           <p>
-            <strong class="text-ink">VeloPad does not collect your personal data, and it does not sell or share data with anyone.</strong>
+            <strong class="text-ink">VeloPad does not collect your name, email address, contacts or gameplay inputs, and we do not sell your data.</strong>
             Your movements, taps and layouts travel only between your phone and your PC, over your own local network.
           </p>
-          <p>
-            The app reaches the internet in two cases only: to confirm a VeloPad Pro subscription, and, on the PC, to check
-            for updates. Both are explained below.
-          </p>
+          <p>The app reaches the internet in three limited cases only:</p>
+          <ol class="flex list-decimal flex-col gap-2 pl-6">
+            <li>on Android, to measure whether an app install or VeloPad Pro upgrade came from one of our own advertising campaigns (via Singular, our mobile measurement partner),</li>
+            <li>on Android, to confirm a VeloPad Pro purchase or subscription, and</li>
+            <li>on the PC, to check for software updates.</li>
+          </ol>
+          <p>Each is explained in plain English below.</p>
         </div>
       </div>
 
@@ -109,9 +121,19 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
             <p>Your settings and saved layouts are stored on your phone. If you choose to sync layouts with your PC, they move directly between the two over your local network and never leave it.</p>
           </div>
           <div class={item}>
+            <h3 class={h3}>Campaign and install attribution (Singular)</h3>
+            <p>To understand whether our ads on platforms like X or Meta actually lead to Play Store installs or VeloPad Pro upgrades, the Android app includes the Singular attribution SDK. When the app opens or a Pro purchase is completed, Singular receives basic attribution signals:</p>
+            <ul class="flex list-disc flex-col gap-2 pl-6">
+              <li>Google Play Install Referrer details (which campaign link led to the Play Store)</li>
+              <li>App Set ID and Google Advertising ID (unless you have opted out or deleted your Advertising ID in your Android privacy settings)</li>
+              <li>Basic device and app version metadata (such as Android OS version, device model, country derived from IP address, and app open or Pro purchase/trial events, including the Google Play purchase receipt for fraud validation)</li>
+            </ul>
+            <p>Singular uses this data solely on our behalf to attribute installs and Pro upgrades to our marketing campaigns. Your controller inputs, gyroscope movements, custom layouts and PC connection details are never shared with Singular.</p>
+          </div>
+          <div class={item}>
             <h3 class={h3}>VeloPad Pro subscription check <span class="font-normal text-muted">(Pro subscribers only)</span></h3>
-            <p>When you subscribe to VeloPad Pro, Google Play gives the app a purchase code. To confirm your subscription is active, the app sends that code, along with the app's package name, over a secure connection to our verification service on Google Cloud (Firebase).</p>
-            <p>The service checks the code with Google Play and sends back a signed confirmation that holds only your plan and when it expires. It does not store the code or anything else. Your name, email address, device ID and other personal details are never sent.</p>
+            <p>When you subscribe to or purchase VeloPad Pro, Google Play gives the app a purchase code. To confirm your entitlement is active, the app sends that code, along with the app's package name, over a secure connection to our verification service on Google Cloud (Firebase).</p>
+            <p>The service checks the code with Google Play and sends back a signed confirmation that holds only your plan and when it expires. It does not store the code or anything else. Your name, email address and other personal details are never sent to our verification service.</p>
             <p>The confirmation is stored encrypted on your phone so the app doesn't need to go online every time it starts. When your phone connects to your PC, it passes the confirmation over your local network so the PC can check your Pro status offline.</p>
           </div>
         </div>
@@ -157,7 +179,7 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
               ))
             }
           </dl>
-          <p>VeloPad does not ask for your location. Reading your network details shows only your local address on your home network, not where you are.</p>
+          <p>VeloPad does not ask for your GPS or precise location. Reading your local Wi-Fi details shows only your local address on your home network.</p>
         </div>
       </div>
 
@@ -168,14 +190,11 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
           <ul class="flex list-disc flex-col gap-2 pl-6">
             <li>Your name, email address or account details</li>
             <li>Your Google account information</li>
-            <li>Device identifiers, such as your advertising ID or Android ID</li>
-            <li>Your location</li>
-            <li>Your contacts, calendar or anything else stored on your phone</li>
-            <li>Analytics, diagnostics or crash reports</li>
-            <li>Anything for advertising or marketing</li>
-            <li>Which games you play or how you use the controller</li>
+            <li>Your precise location</li>
+            <li>Your contacts, calendar, photos or files stored on your phone</li>
+            <li>Which games you play, your button presses, or how you move your phone</li>
           </ul>
-          <p>The app contains no analytics, advertising or crash-reporting tools.</p>
+          <p>The app displays no third-party ads and never sells your data to data brokers.</p>
         </div>
       </div>
 
@@ -184,8 +203,12 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
         <h2 id="s6" class={h2}>6. Outside services</h2>
         <div class="flex flex-col gap-6 text-ink-mid">
           <div class={item}>
+            <h3 class={h3}>Singular</h3>
+            <p>We use Singular Labs, Inc. on Android as our mobile measurement partner to measure ad campaign performance under <a href="https://www.singular.net/privacy-policy/" class="text-link underline underline-offset-2">Singular's Privacy Policy</a>. Where required for campaign measurement, attribution signals are matched with the advertising platforms on which we run VeloPad ads (such as X or Meta).</p>
+          </div>
+          <div class={item}>
             <h3 class={h3}>Google Play</h3>
-            <p>Google Play handles VeloPad Pro payments under <a href="https://policies.google.com/privacy" class="text-link underline underline-offset-2">Google's Privacy Policy</a>. We only receive the purchase code described above. Your card details and billing address never reach us.</p>
+            <p>Google Play handles VeloPad Pro payments under <a href="https://policies.google.com/privacy" class="text-link underline underline-offset-2">Google's Privacy Policy</a>. Your card details and billing address never reach us.</p>
           </div>
           <div class={item}>
             <h3 class={h3}>Google Cloud (Firebase)</h3>
@@ -202,10 +225,11 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
       <div>
         <h2 id="s7" class={h2}>7. Where your data is kept</h2>
         <div class={body}>
-          <p>Everything VeloPad stores stays on your own devices. We keep no user data in the cloud.</p>
+          <p>Your controller layouts and app preferences stay on your own devices:</p>
           <ul class="flex list-disc flex-col gap-2 pl-6">
             <li>On your phone, settings and layouts are protected by Android's normal app storage. Your Pro confirmation is also encrypted, with the key held in Android's secure key store.</li>
             <li>On your PC, settings and layouts are ordinary files in the VeloPad folder, protected by your computer's own security.</li>
+            <li>Campaign attribution records processed by Singular are retained in accordance with Singular's data retention and privacy terms.</li>
           </ul>
         </div>
       </div>
@@ -214,7 +238,7 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
       <div>
         <h2 id="s8" class={h2}>8. Children's privacy</h2>
         <div class={body}>
-          <p>VeloPad is not aimed at children under 13, and we do not knowingly collect personal information from children. Because VeloPad doesn't collect personal data from anyone, this includes children.</p>
+          <p>VeloPad is not aimed at children under 13, and we do not knowingly collect personal information from children under 13.</p>
         </div>
       </div>
 
@@ -222,12 +246,12 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
       <div>
         <h2 id="s9" class={h2}>9. Sharing</h2>
         <div class={body}>
-          <p>We do not sell, trade, rent or share personal data. The only times VeloPad sends anything outside your home network are:</p>
+          <p>We do not sell or rent personal data. Data leaves your home network only in these limited cases:</p>
           <ul class="flex list-disc flex-col gap-2 pl-6">
-            <li>the VeloPad Pro subscription check, for Pro subscribers only (section 2)</li>
+            <li>campaign install and Pro upgrade attribution via Singular on Android (section 2 and section 6)</li>
+            <li>the VeloPad Pro entitlement check, for Pro buyers/subscribers only (section 2)</li>
             <li>the PC client's update check with GitHub (section 3)</li>
           </ul>
-          <p>Neither includes personal information about you.</p>
         </div>
       </div>
 
@@ -235,11 +259,11 @@ const item = 'flex flex-col gap-2 border-t border-line-strong pt-5';
       <div>
         <h2 id="s10" class={h2}>10. Your choices</h2>
         <div class={body}>
-          <p>We don't hold personal data about you, so there's nothing for us to access, correct or delete. You stay in control of what's on your devices:</p>
+          <p>You stay in control of your device and privacy settings:</p>
           <ul class="flex list-disc flex-col gap-2 pl-6">
-            <li>Uninstalling the Android app removes all its settings and layouts from your phone.</li>
-            <li>Deleting the PC client's profiles folder and settings file removes everything it stored on your computer.</li>
-            <li>You can cancel VeloPad Pro at any time in the Google Play Store. The app picks up the change the next time it checks.</li>
+            <li><strong class="text-ink">Opt out of Advertising ID:</strong> On Android, open <strong class="text-ink">Settings &gt; Privacy &gt; Ads</strong> (or <strong class="text-ink">Settings &gt; Google &gt; Ads</strong>) and select <strong class="text-ink">Delete advertising ID</strong>. Singular will respect that setting and will not receive your Advertising ID.</li>
+            <li><strong class="text-ink">Remove local data:</strong> Uninstalling the Android app removes all its settings and layouts from your phone. Deleting the PC client's profiles folder and settings file removes everything it stored on your computer.</li>
+            <li><strong class="text-ink">Manage subscriptions:</strong> You can cancel VeloPad Pro at any time in the Google Play Store.</li>
           </ul>
         </div>
       </div>
